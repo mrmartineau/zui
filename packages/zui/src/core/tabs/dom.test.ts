@@ -88,4 +88,59 @@ describe('tabs dom adapter', () => {
     instance.destroy()
     root.remove()
   })
+
+  it('keeps nested tabs separate from their parent tabs', async () => {
+    const root = createRoot()
+    const accountPanel = root.querySelector<HTMLElement>(
+      '[data-zui-tabs-content][data-value="account"]',
+    )
+    // Same values as the parent, plus a disabled trigger.
+    const nested = createRoot()
+    nested.dataset.zuiTabsRoot = ''
+    nested
+      .querySelector('[data-zui-tabs-list]')
+      ?.insertAdjacentHTML(
+        'beforeend',
+        '<button data-zui-tabs-trigger data-value="billing" disabled>Billing</button>',
+      )
+    accountPanel?.replaceChildren(nested)
+
+    const instance = attachTabsDom(root, {
+      defaultValue: 'account',
+      id: 'outer',
+    })
+    const nestedInstance = attachTabsDom(nested, {
+      defaultValue: 'account',
+      id: 'inner',
+      orientation: 'vertical',
+    })
+
+    const values = instance.controller.getTriggers().map(({ value }) => value)
+    expect(values).toEqual(['account', 'security'])
+
+    const nestedSecurity = nested.querySelector<HTMLElement>(
+      '[data-zui-tabs-trigger][data-value="security"]',
+    )
+    nestedSecurity?.click()
+    await new Promise((resolve) => setTimeout(resolve))
+
+    expect(nestedInstance.controller.getSnapshot().selectedValue).toBe(
+      'security',
+    )
+    expect(instance.controller.getSnapshot().selectedValue).toBe('account')
+    expect(accountPanel?.hidden).toBe(false)
+    expect(nestedSecurity?.id).toBe('inner-trigger-security')
+    expect(nestedSecurity?.dataset.orientation).toBe('vertical')
+
+    // Switching the parent away and back keeps the nested selection.
+    instance.controller.selectValue('security')
+    expect(accountPanel?.hidden).toBe(true)
+    instance.controller.selectValue('account')
+    expect(accountPanel?.hidden).toBe(false)
+    expect(nestedSecurity?.getAttribute('aria-selected')).toBe('true')
+
+    nestedInstance.destroy()
+    instance.destroy()
+    root.remove()
+  })
 })
