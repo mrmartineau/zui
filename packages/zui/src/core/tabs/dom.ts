@@ -7,6 +7,7 @@ import {
 import type { TabsControllerApi, TabsRootOptions } from './types'
 
 const ROOT_SELECTOR = '[data-zui-tabs-root]'
+const LIST_SELECTOR = '[data-zui-tabs-list]'
 const TRIGGER_SELECTOR = '[data-zui-tabs-trigger]'
 const CONTENT_SELECTOR = '[data-zui-tabs-content]'
 
@@ -14,6 +15,17 @@ export interface TabsDomController {
   controller: TabsControllerApi
   destroy(): void
   sync(): void
+}
+
+// Nested tabs belong to their nearest root, so an outer root must skip them.
+function isOwnedBy(root: HTMLElement, element: Element) {
+  return element.closest(ROOT_SELECTOR) === root
+}
+
+function queryOwned(root: HTMLElement, selector: string) {
+  return [...root.querySelectorAll<HTMLElement>(selector)].filter((element) =>
+    isOwnedBy(root, element),
+  )
 }
 
 function getTriggerValue(element: Element) {
@@ -35,8 +47,8 @@ function applySnapshot(root: HTMLElement, controller: TabsControllerApi) {
   if (snapshot.disabled) root.dataset.disabled = 'true'
   else delete root.dataset.disabled
 
-  const triggers = root.querySelectorAll<HTMLElement>(TRIGGER_SELECTOR)
-  const contents = root.querySelectorAll<HTMLElement>(CONTENT_SELECTOR)
+  const triggers = queryOwned(root, TRIGGER_SELECTOR)
+  const contents = queryOwned(root, CONTENT_SELECTOR)
 
   for (const trigger of triggers) {
     const value = getTriggerValue(trigger)
@@ -68,7 +80,7 @@ function applySnapshot(root: HTMLElement, controller: TabsControllerApi) {
     content.hidden = !isActive
   }
 
-  const list = root.querySelector<HTMLElement>('[data-zui-tabs-list]')
+  const [list] = queryOwned(root, LIST_SELECTOR)
   if (list) {
     list.dataset.orientation = snapshot.orientation
     list.setAttribute('role', 'tablist')
@@ -136,8 +148,8 @@ export function attachTabsDom(
       for (const cleanup of cleanups) cleanup()
       cleanups.clear()
 
-      const triggers = [...root.querySelectorAll<HTMLElement>(TRIGGER_SELECTOR)]
-      const contents = [...root.querySelectorAll<HTMLElement>(CONTENT_SELECTOR)]
+      const triggers = queryOwned(root, TRIGGER_SELECTOR)
+      const contents = queryOwned(root, CONTENT_SELECTOR)
 
       triggers.forEach((trigger, order) => {
         const value = getTriggerValue(trigger)
@@ -222,6 +234,7 @@ export function attachTabsDom(
 
   observer = new MutationObserver((mutations) => {
     const shouldSync = mutations.some((mutation) => {
+      if (!isOwnedBy(root, mutation.target as Element)) return false
       if (mutation.type === 'childList') return true
       if (mutation.type !== 'attributes') return false
       return (

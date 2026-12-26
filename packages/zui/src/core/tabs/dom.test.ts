@@ -88,4 +88,59 @@ describe('tabs dom adapter', () => {
     instance.destroy()
     root.remove()
   })
+
+  it('keeps nested tabs separate from their parent tabs', async () => {
+    const root = createRoot()
+    const accountPanel = root.querySelector<HTMLElement>(
+      '[data-zui-tabs-content][data-value="account"]',
+    )
+    // Uses the same values as the parent on purpose.
+    const nested = createRoot()
+    nested.dataset.zuiTabsRoot = ''
+    accountPanel?.replaceChildren(nested)
+
+    const instance = attachTabsDom(root, {
+      defaultValue: 'account',
+      id: 'outer',
+    })
+    const nestedInstance = attachTabsDom(nested, {
+      defaultValue: 'account',
+      id: 'inner',
+      orientation: 'vertical',
+    })
+
+    const values = instance.controller.getTriggers().map(({ value }) => value)
+    expect(values).toEqual(['account', 'security'])
+
+    const nestedSecurity = nested.querySelector<HTMLElement>(
+      '[data-zui-tabs-trigger][data-value="security"]',
+    )
+    nestedSecurity?.click()
+    await new Promise((resolve) => setTimeout(resolve))
+
+    expect(nestedInstance.controller.getSnapshot().selectedValue).toBe(
+      'security',
+    )
+    expect(instance.controller.getSnapshot().selectedValue).toBe('account')
+    expect(accountPanel?.hidden).toBe(false)
+    expect(nestedSecurity?.id).toBe('inner-trigger-security')
+    expect(nestedSecurity?.dataset.orientation).toBe('vertical')
+
+    const nestedPanel = nested.querySelector<HTMLElement>(
+      '[data-zui-tabs-content][data-value="security"]',
+    )
+    expect(nestedPanel?.id).toBe('inner-content-security')
+
+    // Switching the parent away and back keeps the nested selection.
+    instance.controller.selectValue('security')
+    expect(accountPanel?.hidden).toBe(true)
+    instance.controller.selectValue('account')
+    expect(accountPanel?.hidden).toBe(false)
+    expect(nestedSecurity?.getAttribute('aria-selected')).toBe('true')
+    expect(nestedPanel?.hidden).toBe(false)
+
+    nestedInstance.destroy()
+    instance.destroy()
+    root.remove()
+  })
 })
