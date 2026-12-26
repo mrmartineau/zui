@@ -18,8 +18,8 @@ export interface TabsDomController {
 }
 
 // Nested tabs belong to their nearest root, so an outer root must skip them.
-function isOwnedBy(root: HTMLElement, node: Node) {
-  return node instanceof Element && node.closest(ROOT_SELECTOR) === root
+function isOwnedBy(root: HTMLElement, element: Element) {
+  return element.closest(ROOT_SELECTOR) === root
 }
 
 function queryOwned(root: HTMLElement, selector: string) {
@@ -234,7 +234,7 @@ export function attachTabsDom(
 
   observer = new MutationObserver((mutations) => {
     const shouldSync = mutations.some((mutation) => {
-      if (!isOwnedBy(root, mutation.target)) return false
+      if (!isOwnedBy(root, mutation.target as Element)) return false
       if (mutation.type === 'childList') return true
       if (mutation.type !== 'attributes') return false
       return (

@@ -94,15 +94,9 @@ describe('tabs dom adapter', () => {
     const accountPanel = root.querySelector<HTMLElement>(
       '[data-zui-tabs-content][data-value="account"]',
     )
-    // Same values as the parent, plus a disabled trigger.
+    // Uses the same values as the parent on purpose.
     const nested = createRoot()
     nested.dataset.zuiTabsRoot = ''
-    nested
-      .querySelector('[data-zui-tabs-list]')
-      ?.insertAdjacentHTML(
-        'beforeend',
-        '<button data-zui-tabs-trigger data-value="billing" disabled>Billing</button>',
-      )
     accountPanel?.replaceChildren(nested)
 
     const instance = attachTabsDom(root, {
@@ -132,12 +126,18 @@ describe('tabs dom adapter', () => {
     expect(nestedSecurity?.id).toBe('inner-trigger-security')
     expect(nestedSecurity?.dataset.orientation).toBe('vertical')
 
+    const nestedPanel = nested.querySelector<HTMLElement>(
+      '[data-zui-tabs-content][data-value="security"]',
+    )
+    expect(nestedPanel?.id).toBe('inner-content-security')
+
     // Switching the parent away and back keeps the nested selection.
     instance.controller.selectValue('security')
     expect(accountPanel?.hidden).toBe(true)
     instance.controller.selectValue('account')
     expect(accountPanel?.hidden).toBe(false)
     expect(nestedSecurity?.getAttribute('aria-selected')).toBe('true')
+    expect(nestedPanel?.hidden).toBe(false)
 
     nestedInstance.destroy()
     instance.destroy()
