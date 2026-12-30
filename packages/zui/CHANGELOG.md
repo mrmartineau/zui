@@ -1,3 +1,17 @@
+# [@mrmartineau/zui-v1.10.0](https://github.com/mrmartineau/zui/compare/v1.9.1...v1.10.0) (2026-12-30)
+
+
+### Bug Fixes
+
+* **zui:** keep nested tabs separate from their parent ([#40](https://github.com/mrmartineau/zui/issues/40)) ([d2806e4](https://github.com/mrmartineau/zui/commit/d2806e421e6321f431e3606c4afdba20bada1f11))
+* **zui:** keep sidebar open when Escape closes its tooltip ([#42](https://github.com/mrmartineau/zui/issues/42)) ([da8e2ab](https://github.com/mrmartineau/zui/commit/da8e2ab8ba3ab289a6627aad785bbf656ffbebdd))
+* **zui:** menu typeahead, app shell shortcut and tooltip a11y ([#41](https://github.com/mrmartineau/zui/issues/41)) ([ac0a843](https://github.com/mrmartineau/zui/commit/ac0a843cfb6f0a28b1026ee6e0af5d5a7fad00a7))
+
+
+### Features
+
+* **zui:** add Ramka lightbox skin and integration docs ([#29](https://github.com/mrmartineau/zui/issues/29)) ([bc4b9f2](https://github.com/mrmartineau/zui/commit/bc4b9f2d0009541c6f4a85de32341ffb51958324))
+
 # [@mrmartineau/zui-v1.9.1](https://github.com/mrmartineau/zui/compare/v1.9.0...v1.9.1) (2026-11-07)
 
 ### Bug Fixes
