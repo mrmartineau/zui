@@ -58,6 +58,11 @@ describe('menu typeahead', () => {
     expect(type('s')).toBe('Save')
   })
 
+  it('steps through matches for a letter whose lowercase is two characters', () => {
+    openMenu(['Open', 'İptal', 'İzin'])
+    expect(type('İİ')).toBe('İzin')
+  })
+
   it('prefers a label that starts with the repeated letters', () => {
     openMenu(['Load', 'Lock', 'Llama'])
     expect(type('ll')).toBe('Llama')

@@ -1,10 +1,11 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { attachTooltip } from './tooltip'
 
 describe('attachTooltip', () => {
   let trigger: HTMLElement
   let tooltip: HTMLElement
   let button: HTMLButtonElement
+  let detach: () => void
 
   beforeEach(() => {
     document.body.innerHTML = `
@@ -18,25 +19,27 @@ describe('attachTooltip', () => {
     tooltip.hidePopover = vi.fn()
   })
 
+  afterEach(() => detach())
+
   const pressEscape = () =>
     document.body.dispatchEvent(
       new KeyboardEvent('keydown', { bubbles: true, key: 'Escape' }),
     )
 
   it('describes the control and keeps the ids it already had', () => {
-    const detach = attachTooltip(trigger, tooltip)
+    detach = attachTooltip(trigger, tooltip)
     expect(button.getAttribute('aria-describedby')).toBe('hint tip')
     detach()
     expect(button.getAttribute('aria-describedby')).toBe('hint')
   })
 
   it('describes the trigger when it is the control', () => {
-    attachTooltip(button, tooltip)
+    detach = attachTooltip(button, tooltip)
     expect(button.getAttribute('aria-describedby')).toBe('hint tip')
   })
 
   it('describes a control that was rendered later', () => {
-    attachTooltip(trigger, tooltip)
+    detach = attachTooltip(trigger, tooltip)
     trigger.innerHTML = '<a href="/">Home</a>'
     trigger.dispatchEvent(new MouseEvent('mouseenter'))
     expect(trigger.firstElementChild?.getAttribute('aria-describedby')).toBe(
@@ -45,7 +48,7 @@ describe('attachTooltip', () => {
   })
 
   it('shows on focus and hides on Escape', () => {
-    attachTooltip(trigger, tooltip)
+    detach = attachTooltip(trigger, tooltip)
     pressEscape()
     expect(tooltip.hidePopover).not.toHaveBeenCalled()
 

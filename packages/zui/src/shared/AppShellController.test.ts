@@ -46,13 +46,15 @@ describe('AppShell keyboard shortcut', () => {
     },
   )
 
-  it.each([{ shiftKey: true }, { altKey: true }])(
-    'ignores B with the extra modifier %o',
-    (extra) => {
-      expect(press({ metaKey: true, ...extra }).defaultPrevented).toBe(false)
-      expect(controller.getCollapsed()).toBe(false)
-    },
-  )
+  it.each([
+    { metaKey: true, shiftKey: true },
+    { altKey: true, metaKey: true },
+    { ctrlKey: true, shiftKey: true },
+    { altKey: true, ctrlKey: true },
+  ])('ignores B with the extra modifier in %o', (mods) => {
+    expect(press(mods).defaultPrevented).toBe(false)
+    expect(controller.getCollapsed()).toBe(false)
+  })
 
   it('toggles once while the keys are held down', () => {
     press({ metaKey: true })

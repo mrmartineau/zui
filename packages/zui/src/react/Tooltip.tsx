@@ -1,13 +1,8 @@
 import type { VariantProps } from 'cva'
-import {
-  type HTMLAttributes,
-  type ReactNode,
-  useEffect,
-  useId,
-  useRef,
-} from 'react'
+import { type HTMLAttributes, type ReactNode, useId, useRef } from 'react'
 import { attachTooltip } from '../shared/tooltip'
 import { tooltipVariants } from '../shared/tooltipVariants'
+import { useIsomorphicLayoutEffect } from './useIsomorphicLayoutEffect'
 
 type TooltipVariantProps = VariantProps<typeof tooltipVariants>
 
@@ -42,7 +37,8 @@ export function Tooltip({
     .filter(Boolean)
     .join(' ')
 
-  useEffect(() => {
+  // Layout effect: a parent can focus the control in its own layout effect
+  useIsomorphicLayoutEffect(() => {
     if (!triggerRef.current || !popoverRef.current) return
     return attachTooltip(triggerRef.current, popoverRef.current)
   }, [])

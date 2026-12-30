@@ -523,10 +523,25 @@ Uses CSS Anchor Positioning and Popover API. Placements: `zui-tooltip-placement-
 
 ```html
 <span class="zui-tooltip">
-  <button class="zui-button" style="anchor-name: --my-tip" aria-describedby="my-tip">Hover me</button>
+  <button type="button" class="zui-button" style="anchor-name: --my-tip" data-tooltip-trigger="my-tip" aria-describedby="my-tip">Hover me</button>
   <span popover="manual" id="my-tip" class="zui-tooltip-content zui-tooltip-placement-top" role="tooltip"
         style="position-anchor: --my-tip">Tooltip text</span>
 </span>
+
+<!-- Plain HTML needs this script. The framework components do it for you. -->
+<script>
+  document.querySelectorAll('[data-tooltip-trigger]').forEach((trigger) => {
+    const tip = document.getElementById(trigger.dataset.tooltipTrigger)
+    if (!tip) return
+    const show = () => tip.showPopover()
+    const hide = () => tip.hidePopover()
+    trigger.addEventListener('mouseenter', show)
+    trigger.addEventListener('mouseleave', hide)
+    trigger.addEventListener('focus', show)
+    trigger.addEventListener('blur', hide)
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') hide() })
+  })
+</script>
 ```
 
 ```tsx
@@ -543,7 +558,7 @@ Uses CSS Anchor Positioning and Popover API. Placements: `zui-tooltip-placement-
 </Tooltip>
 ```
 
-In plain HTML, add JS that calls `showPopover()` on hover and focus, and `hidePopover()` on leave, blur and Escape. The framework components do this, and also add `aria-describedby` to the first control inside.
+The framework components add `aria-describedby` to the first control inside.
 
 ### Popover
 

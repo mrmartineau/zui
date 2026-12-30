@@ -57,7 +57,9 @@ export function findTypeaheadMatch(
     const match = findFrom(Math.max(currentIndex, 0), buffer)
     if (match) return match
     // The same letter again ("sss") steps through the items that start with it
-    if (new Set(buffer.toLocaleLowerCase()).size > 1) return null
+    if ([...buffer].some((char) => collator.compare(char, buffer[0]) !== 0)) {
+      return null
+    }
   }
   return findFrom(currentIndex + 1, buffer[0])
 }
