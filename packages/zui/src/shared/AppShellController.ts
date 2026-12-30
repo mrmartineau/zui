@@ -165,11 +165,12 @@ export class AppShellController {
     // redundant collapsed-state write.
     this.escapeHandler = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return
-      for (const tip of this.root.querySelectorAll<HTMLElement>(
+      const tips = this.root.querySelectorAll<HTMLElement>(
         '.zui-app-shell-toggle-tooltip:popover-open',
-      )) {
-        tip.hidePopover()
-      }
+      )
+      for (const tip of tips) tip.hidePopover()
+      // An open tooltip uses up the key press. The next one closes the sidebar.
+      if (tips.length) e.preventDefault()
       if (e.defaultPrevented) return
       if (this.mode !== 'desktop') return
       if (this.collapsed) return

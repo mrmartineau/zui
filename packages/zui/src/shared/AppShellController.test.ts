@@ -1,8 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { AppShellController } from './AppShellController'
 
-describe('AppShell keyboard shortcut', () => {
+describe('AppShell keyboard', () => {
   let controller: AppShellController
+  let root: HTMLElement
 
   beforeEach(() => {
     vi.stubGlobal('matchMedia', () => ({
@@ -10,7 +11,7 @@ describe('AppShell keyboard shortcut', () => {
       matches: false,
       removeEventListener() {},
     }))
-    const root = document.createElement('div')
+    root = document.createElement('div')
     const sidebar = document.createElement('div')
     root.append(sidebar)
     document.body.replaceChildren(root)
@@ -68,5 +69,21 @@ describe('AppShell keyboard shortcut', () => {
     })
     press({ metaKey: true })
     expect(controller.getCollapsed()).toBe(false)
+  })
+
+  it('closes only the toggle tooltip on Escape, then the sidebar', () => {
+    // jsdom has no popover API, so stand in for the open tooltip
+    let open = true
+    const tip = { hidePopover: () => (open = false) }
+    vi.spyOn(root, 'querySelectorAll').mockImplementation(
+      () => (open ? [tip] : []) as never,
+    )
+
+    expect(press({ key: 'Escape' }).defaultPrevented).toBe(true)
+    expect(open).toBe(false)
+    expect(controller.getCollapsed()).toBe(false)
+
+    press({ key: 'Escape' })
+    expect(controller.getCollapsed()).toBe(true)
   })
 })
