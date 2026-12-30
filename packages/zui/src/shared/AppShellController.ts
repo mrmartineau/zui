@@ -62,6 +62,7 @@ export class AppShellController {
   private keyboardHandler?: (e: KeyboardEvent) => void
   private escapeHandler?: (e: KeyboardEvent) => void
   private tooltipHandler?: (e: Event) => void
+  private tooltipEscapeHandler?: (e: KeyboardEvent) => void
   private modeListeners = new Set<(mode: AppShellMode) => void>()
 
   constructor(options: AppShellControllerOptions) {
@@ -160,16 +161,25 @@ export class AppShellController {
       this.root.addEventListener(type, this.tooltipHandler, true)
     }
 
+    // An open tooltip uses up the Escape press, so it closes before a menu,
+    // dialog or the sidebar. Capture phase: runs before their handlers.
+    this.tooltipEscapeHandler = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      const tips = this.root.querySelectorAll<HTMLElement>(
+        '.zui-app-shell-toggle-tooltip:popover-open',
+      )
+      if (!tips.length) return
+      for (const tip of tips) tip.hidePopover()
+      e.preventDefault()
+      e.stopPropagation()
+    }
+    window.addEventListener('keydown', this.tooltipEscapeHandler, true)
+
     // Escape closes the sidebar on desktop. Mobile drawer already handles
     // Escape natively via the popover API, so we skip it there to avoid a
     // redundant collapsed-state write.
     this.escapeHandler = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return
-      for (const tip of this.root.querySelectorAll<HTMLElement>(
-        '.zui-app-shell-toggle-tooltip:popover-open',
-      )) {
-        tip.hidePopover()
-      }
       if (e.defaultPrevented) return
       if (this.mode !== 'desktop') return
       if (this.collapsed) return
@@ -207,6 +217,10 @@ export class AppShellController {
         this.root.removeEventListener(type, this.tooltipHandler, true)
       }
       this.tooltipHandler = undefined
+    }
+    if (this.tooltipEscapeHandler) {
+      window.removeEventListener('keydown', this.tooltipEscapeHandler, true)
+      this.tooltipEscapeHandler = undefined
     }
     this.root.removeAttribute('data-zui-shortcut')
     this.modeListeners.clear()
