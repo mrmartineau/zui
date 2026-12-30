@@ -1,6 +1,7 @@
 import type { VariantProps } from 'cva'
 import type { JSX } from 'solid-js'
-import { createUniqueId, splitProps } from 'solid-js'
+import { createUniqueId, onCleanup, onMount, splitProps } from 'solid-js'
+import { attachTooltip } from '../shared/tooltip'
 import { tooltipVariants } from '../shared/tooltipVariants'
 
 type TooltipVariantProps = VariantProps<typeof tooltipVariants>
@@ -15,6 +16,7 @@ export type TooltipProps = JSX.HTMLAttributes<HTMLSpanElement> &
 export function Tooltip(props: TooltipProps) {
   const id = `tooltip-${createUniqueId()}`
   const anchorName = `--${id}`
+  let triggerEl: HTMLElement | undefined
   let popoverEl: HTMLElement | undefined
   const [local, rest] = splitProps(props, [
     'text',
@@ -30,8 +32,9 @@ export function Tooltip(props: TooltipProps) {
     return ['zui-tooltip-content', placementClass].filter(Boolean).join(' ')
   }
 
-  const show = () => popoverEl?.showPopover()
-  const hide = () => popoverEl?.hidePopover()
+  onMount(() => {
+    if (triggerEl && popoverEl) onCleanup(attachTooltip(triggerEl, popoverEl))
+  })
 
   return (
     <span
@@ -46,16 +49,7 @@ export function Tooltip(props: TooltipProps) {
         .join(' ')}
       {...rest}
     >
-      {/* focusin/focusout: native focus does not bubble, so focus events
-          from the wrapped child never reach this non-focusable span */}
-      {/* biome-ignore lint/a11y/noStaticElementInteractions: hover/focus passthrough wrapper; the interactive element is the wrapped child */}
-      <span
-        style={{ 'anchor-name': anchorName }}
-        onMouseEnter={show}
-        onMouseLeave={hide}
-        onFocusIn={show}
-        onFocusOut={hide}
-      >
+      <span ref={triggerEl} style={{ 'anchor-name': anchorName }}>
         {local.children}
       </span>
       <span

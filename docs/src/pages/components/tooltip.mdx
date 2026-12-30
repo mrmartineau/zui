@@ -11,7 +11,7 @@ import { Tooltip } from '@mrmartineau/zui/astro'
 
 <Demo
   html={`<span class="zui-tooltip">
-  <button class="zui-button" style="anchor-name: --tooltip-demo" data-tooltip-trigger="tooltip-demo">Hover me</button>
+  <button class="zui-button" style="anchor-name: --tooltip-demo" data-tooltip-trigger="tooltip-demo" aria-describedby="tooltip-demo">Hover me</button>
   <span popover="manual" id="tooltip-demo" class="zui-tooltip-content zui-tooltip-placement-top" style="position-anchor: --tooltip-demo" role="tooltip">Helpful information</span>
 </span>
 
@@ -23,6 +23,10 @@ import { Tooltip } from '@mrmartineau/zui/astro'
     trigger.addEventListener('mouseleave', () => popover.hidePopover())
     trigger.addEventListener('focus', () => popover.showPopover())
     trigger.addEventListener('blur', () => popover.hidePopover())
+  })
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return
+    document.querySelectorAll('.zui-tooltip-content:popover-open').forEach((tip) => tip.hidePopover())
   })
 </script>`}
   react={`import { Tooltip, Button } from '@mrmartineau/zui/react'
@@ -71,25 +75,25 @@ Tooltips default to top placement. Use the `placement` prop (or placement class)
 <Demo
   html={`<!-- Top (default) -->
 <span class="zui-tooltip">
-  <button class="zui-button" style="anchor-name: --tt-top" data-tooltip-trigger="tt-top">Top</button>
+  <button class="zui-button" style="anchor-name: --tt-top" data-tooltip-trigger="tt-top" aria-describedby="tt-top">Top</button>
   <span popover="manual" id="tt-top" class="zui-tooltip-content zui-tooltip-placement-top" style="position-anchor: --tt-top" role="tooltip">Appears above</span>
 </span>
 
 <!-- Bottom -->
 <span class="zui-tooltip">
-  <button class="zui-button" style="anchor-name: --tt-bottom" data-tooltip-trigger="tt-bottom">Bottom</button>
+  <button class="zui-button" style="anchor-name: --tt-bottom" data-tooltip-trigger="tt-bottom" aria-describedby="tt-bottom">Bottom</button>
   <span popover="manual" id="tt-bottom" class="zui-tooltip-content zui-tooltip-placement-bottom" style="position-anchor: --tt-bottom" role="tooltip">Appears below</span>
 </span>
 
 <!-- Left -->
 <span class="zui-tooltip">
-  <button class="zui-button" style="anchor-name: --tt-left" data-tooltip-trigger="tt-left">Left</button>
+  <button class="zui-button" style="anchor-name: --tt-left" data-tooltip-trigger="tt-left" aria-describedby="tt-left">Left</button>
   <span popover="manual" id="tt-left" class="zui-tooltip-content zui-tooltip-placement-left" style="position-anchor: --tt-left" role="tooltip">Appears left</span>
 </span>
 
 <!-- Right -->
 <span class="zui-tooltip">
-  <button class="zui-button" style="anchor-name: --tt-right" data-tooltip-trigger="tt-right">Right</button>
+  <button class="zui-button" style="anchor-name: --tt-right" data-tooltip-trigger="tt-right" aria-describedby="tt-right">Right</button>
   <span popover="manual" id="tt-right" class="zui-tooltip-content zui-tooltip-placement-right" style="position-anchor: --tt-right" role="tooltip">Appears right</span>
 </span>
 
@@ -101,6 +105,10 @@ Tooltips default to top placement. Use the `placement` prop (or placement class)
     trigger.addEventListener('mouseleave', () => popover.hidePopover())
     trigger.addEventListener('focus', () => popover.showPopover())
     trigger.addEventListener('blur', () => popover.hidePopover())
+  })
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return
+    document.querySelectorAll('.zui-tooltip-content:popover-open').forEach((tip) => tip.hidePopover())
   })
 </script>`}
   react={`import { Tooltip, Button } from '@mrmartineau/zui/react'
@@ -200,19 +208,19 @@ Use the `shape` prop on `Tooltip` to change the corners of the tooltip: `default
 
 <Demo
   html={`<span class="zui-tooltip">
-  <button class="zui-button" style="anchor-name: --sq-tooltip-default" data-tooltip-trigger="sq-tooltip-default">Default</button>
+  <button class="zui-button" style="anchor-name: --sq-tooltip-default" data-tooltip-trigger="sq-tooltip-default" aria-describedby="sq-tooltip-default">Default</button>
   <span popover="manual" id="sq-tooltip-default" class="zui-tooltip-content zui-tooltip-placement-top" style="position-anchor: --sq-tooltip-default" role="tooltip">Helpful information</span>
 </span>
 <span class="zui-tooltip zui-tooltip-shape-hard">
-  <button class="zui-button" style="anchor-name: --sq-tooltip-hard" data-tooltip-trigger="sq-tooltip-hard">Hard</button>
+  <button class="zui-button" style="anchor-name: --sq-tooltip-hard" data-tooltip-trigger="sq-tooltip-hard" aria-describedby="sq-tooltip-hard">Hard</button>
   <span popover="manual" id="sq-tooltip-hard" class="zui-tooltip-content zui-tooltip-placement-top" style="position-anchor: --sq-tooltip-hard" role="tooltip">Helpful information</span>
 </span>
 <span class="zui-tooltip zui-tooltip-shape-soft">
-  <button class="zui-button" style="anchor-name: --sq-tooltip-soft" data-tooltip-trigger="sq-tooltip-soft">Soft</button>
+  <button class="zui-button" style="anchor-name: --sq-tooltip-soft" data-tooltip-trigger="sq-tooltip-soft" aria-describedby="sq-tooltip-soft">Soft</button>
   <span popover="manual" id="sq-tooltip-soft" class="zui-tooltip-content zui-tooltip-placement-top" style="position-anchor: --sq-tooltip-soft" role="tooltip">Helpful information</span>
 </span>
 <span class="zui-tooltip zui-tooltip-shape-squircle">
-  <button class="zui-button" style="anchor-name: --sq-tooltip-squircle" data-tooltip-trigger="sq-tooltip-squircle">Squircle</button>
+  <button class="zui-button" style="anchor-name: --sq-tooltip-squircle" data-tooltip-trigger="sq-tooltip-squircle" aria-describedby="sq-tooltip-squircle">Squircle</button>
   <span popover="manual" id="sq-tooltip-squircle" class="zui-tooltip-content zui-tooltip-placement-top" style="position-anchor: --sq-tooltip-squircle" role="tooltip">Helpful information</span>
 </span>
 
@@ -224,6 +232,10 @@ Use the `shape` prop on `Tooltip` to change the corners of the tooltip: `default
     trigger.addEventListener('mouseleave', () => popover.hidePopover())
     trigger.addEventListener('focus', () => popover.showPopover())
     trigger.addEventListener('blur', () => popover.hidePopover())
+  })
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return
+    document.querySelectorAll('.zui-tooltip-content:popover-open').forEach((tip) => tip.hidePopover())
   })
 </script>`}
   react={`import { Tooltip, Button } from '@mrmartineau/zui/react'
@@ -322,6 +334,15 @@ import { Tooltip, Button } from '@mrmartineau/zui/vue'
 </Demo>
 
 To make squircle the default everywhere, add `zui-squircle-all` to `<html>` — see [Squircle](/utilities/squircle).
+
+## Accessibility
+
+- The tooltip shows on hover and on keyboard focus.
+- <kbd>Esc</kbd> hides it. Focus stays on the control.
+- The component adds `aria-describedby` to the first control inside it, so screen readers read the tooltip text after the control's name. An `aria-describedby` that you set yourself stays.
+- The tooltip is a description, not a name. An icon-only button still needs its own `aria-label`.
+
+In plain HTML, add `aria-describedby` and the <kbd>Esc</kbd> listener yourself, as the HTML examples show.
 
 ## Browser support
 

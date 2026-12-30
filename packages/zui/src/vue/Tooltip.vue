@@ -1,14 +1,6 @@
 <template>
   <span :class="wrapperClass" v-bind="$attrs">
-    <!-- focusin/focusout: native focus does not bubble, so focus events
-         from the wrapped child never reach this non-focusable span -->
-    <span
-      :style="{ 'anchor-name': anchorName }"
-      @mouseenter="show"
-      @mouseleave="hide"
-      @focusin="show"
-      @focusout="hide"
-    >
+    <span ref="triggerEl" :style="{ 'anchor-name': anchorName }">
       <slot />
     </span>
     <span
@@ -26,13 +18,15 @@
 
 <script setup lang="ts">
 import type { VariantProps } from 'cva'
-import { computed, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { attachTooltip } from '../shared/tooltip'
 import { tooltipVariants } from '../shared/tooltipVariants'
 
 defineOptions({ inheritAttrs: false })
 
 const id = `tooltip-${Math.random().toString(36).slice(2, 7)}`
 const anchorName = `--${id}`
+const triggerEl = ref<HTMLElement | null>(null)
 const popoverEl = ref<HTMLElement | null>(null)
 
 type TooltipVariantProps = VariantProps<typeof tooltipVariants>
@@ -58,6 +52,11 @@ const wrapperClass = computed(() => {
   return ['zui-tooltip', shapeClass, props.class].filter(Boolean).join(' ')
 })
 
-const show = () => popoverEl.value?.showPopover()
-const hide = () => popoverEl.value?.hidePopover()
+let detach: (() => void) | undefined
+onMounted(() => {
+  if (triggerEl.value && popoverEl.value) {
+    detach = attachTooltip(triggerEl.value, popoverEl.value)
+  }
+})
+onBeforeUnmount(() => detach?.())
 </script>

@@ -44,20 +44,22 @@ const shapeClass = tooltipVariants({ shape })
 </span>
 
 <script>
-  const bound = new WeakSet<HTMLElement>()
+  import { attachTooltip } from '../shared/tooltip'
+
+  const bound = new Map<HTMLElement, () => void>()
 
   function initTooltips() {
+    // <ClientRouter /> can remove a tooltip while it is open
+    for (const [trigger, detach] of bound) {
+      if (trigger.isConnected) continue
+      detach()
+      bound.delete(trigger)
+    }
     document.querySelectorAll<HTMLElement>('[data-tooltip-trigger]').forEach((trigger) => {
       if (bound.has(trigger)) return
-      bound.add(trigger)
       const popover = document.getElementById(trigger.dataset.tooltipTrigger!)
       if (!popover) return
-      trigger.addEventListener('mouseenter', () => popover.showPopover())
-      trigger.addEventListener('mouseleave', () => popover.hidePopover())
-      // focusin/focusout: native focus does not bubble, so focus events from
-      // the wrapped child never reach this non-focusable span
-      trigger.addEventListener('focusin', () => popover.showPopover())
-      trigger.addEventListener('focusout', () => popover.hidePopover())
+      bound.set(trigger, attachTooltip(trigger, popover))
     })
   }
 

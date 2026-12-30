@@ -523,10 +523,8 @@ Uses CSS Anchor Positioning and Popover API. Placements: `zui-tooltip-placement-
 
 ```html
 <span class="zui-tooltip">
-  <span style="anchor-name: --my-tip" popovertarget="my-tip" popovertargetaction="hover">
-    Hover me
-  </span>
-  <span popover="hint" id="my-tip" class="zui-tooltip-content zui-tooltip-placement-top" role="tooltip"
+  <button class="zui-button" style="anchor-name: --my-tip" aria-describedby="my-tip">Hover me</button>
+  <span popover="manual" id="my-tip" class="zui-tooltip-content zui-tooltip-placement-top" role="tooltip"
         style="position-anchor: --my-tip">Tooltip text</span>
 </span>
 ```
@@ -544,6 +542,8 @@ Uses CSS Anchor Positioning and Popover API. Placements: `zui-tooltip-placement-
   <button class="zui-button">Hover me</button>
 </Tooltip>
 ```
+
+In plain HTML, add JS that calls `showPopover()` on hover and focus, and `hidePopover()` on leave, blur and Escape. The framework components do this, and also add `aria-describedby` to the first control inside.
 
 ### Popover
 

@@ -18,7 +18,7 @@
     <button class="zui-button zui-button-variant-outline" onclick="document.getElementById('sq-dialog').showModal()">Open dialog</button>
     <button class="zui-button zui-button-variant-outline" popovertarget="sq-popover" style="anchor-name: --sq-popover">Open popover</button>
     <span class="zui-tooltip">
-      <button class="zui-button zui-button-variant-outline" style="anchor-name: --sq-tooltip" data-sq-tooltip="sq-tooltip">Hover for tooltip</button>
+      <button class="zui-button zui-button-variant-outline" style="anchor-name: --sq-tooltip" data-sq-tooltip="sq-tooltip" aria-describedby="sq-tooltip">Hover for tooltip</button>
       <span popover="manual" id="sq-tooltip" class="zui-tooltip-content zui-tooltip-placement-top" style="position-anchor: --sq-tooltip" role="tooltip">Squircle tooltip</span>
     </span>
   </div>
@@ -101,5 +101,8 @@
     trigger.addEventListener('mouseleave', () => tip.hidePopover())
     trigger.addEventListener('focus', () => tip.showPopover())
     trigger.addEventListener('blur', () => tip.hidePopover())
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') tip.hidePopover()
+    })
   })
 </script>
