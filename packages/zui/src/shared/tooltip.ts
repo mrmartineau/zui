@@ -1,7 +1,7 @@
 /**
  * Behaviour for `.zui-tooltip`, shared by every framework wrapper:
  *  - shows the tooltip on hover and focus
- *  - hides it on Escape
+ *  - hides it on Escape, and keeps that key press from closing anything else
  *  - links it to the control it describes with `aria-describedby`
  */
 
@@ -40,13 +40,21 @@ export function attachTooltip(
   }
 
   const onKeydown = (event: KeyboardEvent) => {
-    if (event.key === 'Escape') hide()
+    if (event.key !== 'Escape') return
+    // The tooltip is the top layer, so this key press closes only the tooltip,
+    // not a dialog, menu or app shell sidebar around it. A tooltip that left
+    // the page is not open, so it must not use up the key press.
+    if (tooltip.isConnected) {
+      event.preventDefault()
+      event.stopPropagation()
+    }
+    hide()
   }
   const show = () => {
     // The app may have rendered a different control since the last time
     describe()
     tooltip.showPopover()
-    // Capture phase: a control may stop the event from bubbling
+    // Capture phase: runs before the handlers of the layers below
     document.addEventListener('keydown', onKeydown, true)
   }
   const hide = () => {

@@ -539,8 +539,15 @@ Uses CSS Anchor Positioning and Popover API. Placements: `zui-tooltip-placement-
     trigger.addEventListener('mouseleave', hide)
     trigger.addEventListener('focus', show)
     trigger.addEventListener('blur', hide)
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') hide() })
   })
+  document.addEventListener('keydown', (event) => {
+    const open = document.querySelectorAll('.zui-tooltip-content:popover-open')
+    if (event.key !== 'Escape' || !open.length) return
+    // Close only the tooltip, not a dialog around it
+    event.preventDefault()
+    event.stopPropagation()
+    open.forEach((tip) => tip.hidePopover())
+  }, true)
 </script>
 ```
 

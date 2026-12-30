@@ -21,10 +21,15 @@ describe('attachTooltip', () => {
 
   afterEach(() => detach())
 
-  const pressEscape = () =>
-    document.body.dispatchEvent(
-      new KeyboardEvent('keydown', { bubbles: true, key: 'Escape' }),
-    )
+  const pressEscape = () => {
+    const event = new KeyboardEvent('keydown', {
+      bubbles: true,
+      cancelable: true,
+      key: 'Escape',
+    })
+    document.body.dispatchEvent(event)
+    return event
+  }
 
   it('describes the control and keeps the ids it already had', () => {
     detach = attachTooltip(trigger, tooltip)
@@ -58,5 +63,38 @@ describe('attachTooltip', () => {
     expect(tooltip.hidePopover).toHaveBeenCalledOnce()
     pressEscape()
     expect(tooltip.hidePopover).toHaveBeenCalledOnce()
+  })
+
+  describe('Escape with a layer below', () => {
+    // Stands in for a dialog, menu or app shell that also closes on Escape
+    const closeLayer = vi.fn()
+
+    beforeEach(() => {
+      closeLayer.mockClear()
+      window.addEventListener('keydown', closeLayer)
+    })
+    afterEach(() => window.removeEventListener('keydown', closeLayer))
+
+    it('closes only the tooltip, then the layer on the next press', () => {
+      detach = attachTooltip(trigger, tooltip)
+      button.focus()
+
+      // A native <dialog> stays open only if the default action is prevented
+      expect(pressEscape().defaultPrevented).toBe(true)
+      expect(tooltip.hidePopover).toHaveBeenCalledOnce()
+      expect(closeLayer).not.toHaveBeenCalled()
+
+      expect(pressEscape().defaultPrevented).toBe(false)
+      expect(closeLayer).toHaveBeenCalledOnce()
+    })
+
+    it('does not use up the key press after the tooltip left the page', () => {
+      detach = attachTooltip(trigger, tooltip)
+      button.focus()
+      tooltip.remove()
+
+      expect(pressEscape().defaultPrevented).toBe(false)
+      expect(closeLayer).toHaveBeenCalledOnce()
+    })
   })
 })

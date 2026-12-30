@@ -25,9 +25,13 @@ import { Tooltip } from '@mrmartineau/zui/astro'
     trigger.addEventListener('blur', () => popover.hidePopover())
   })
   document.addEventListener('keydown', (event) => {
-    if (event.key !== 'Escape') return
-    document.querySelectorAll('.zui-tooltip-content:popover-open').forEach((tip) => tip.hidePopover())
-  })
+    const open = document.querySelectorAll('.zui-tooltip-content:popover-open')
+    if (event.key !== 'Escape' || !open.length) return
+    // Close only the tooltip, not a dialog around it
+    event.preventDefault()
+    event.stopPropagation()
+    open.forEach((tip) => tip.hidePopover())
+  }, true)
 </script>`}
   react={`import { Tooltip, Button } from '@mrmartineau/zui/react'
 
@@ -107,9 +111,13 @@ Tooltips default to top placement. Use the `placement` prop (or placement class)
     trigger.addEventListener('blur', () => popover.hidePopover())
   })
   document.addEventListener('keydown', (event) => {
-    if (event.key !== 'Escape') return
-    document.querySelectorAll('.zui-tooltip-content:popover-open').forEach((tip) => tip.hidePopover())
-  })
+    const open = document.querySelectorAll('.zui-tooltip-content:popover-open')
+    if (event.key !== 'Escape' || !open.length) return
+    // Close only the tooltip, not a dialog around it
+    event.preventDefault()
+    event.stopPropagation()
+    open.forEach((tip) => tip.hidePopover())
+  }, true)
 </script>`}
   react={`import { Tooltip, Button } from '@mrmartineau/zui/react'
 
@@ -234,9 +242,13 @@ Use the `shape` prop on `Tooltip` to change the corners of the tooltip: `default
     trigger.addEventListener('blur', () => popover.hidePopover())
   })
   document.addEventListener('keydown', (event) => {
-    if (event.key !== 'Escape') return
-    document.querySelectorAll('.zui-tooltip-content:popover-open').forEach((tip) => tip.hidePopover())
-  })
+    const open = document.querySelectorAll('.zui-tooltip-content:popover-open')
+    if (event.key !== 'Escape' || !open.length) return
+    // Close only the tooltip, not a dialog around it
+    event.preventDefault()
+    event.stopPropagation()
+    open.forEach((tip) => tip.hidePopover())
+  }, true)
 </script>`}
   react={`import { Tooltip, Button } from '@mrmartineau/zui/react'
 
@@ -338,7 +350,7 @@ To make squircle the default everywhere, add `zui-squircle-all` to `<html>` — 
 ## Accessibility
 
 - The tooltip shows on hover and on keyboard focus.
-- <kbd>Esc</kbd> hides it. Focus stays on the control.
+- <kbd>Esc</kbd> hides it. Focus stays on the control. A dialog or menu around the tooltip stays open until the next <kbd>Esc</kbd>.
 - The component adds `aria-describedby` to the first control inside it, so screen readers read the tooltip text after the control's name. An `aria-describedby` that you set yourself stays.
 - The tooltip is a description, not a name. An icon-only button still needs its own `aria-label`.
 
