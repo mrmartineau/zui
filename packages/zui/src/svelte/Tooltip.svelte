@@ -2,6 +2,7 @@
 import type { VariantProps } from 'cva'
 import type { Snippet } from 'svelte'
 import type { HTMLAttributes } from 'svelte/elements'
+import { attachTooltip } from '../shared/tooltip'
 import { tooltipVariants } from '../shared/tooltipVariants'
 
 type TooltipVariantProps = VariantProps<typeof tooltipVariants>
@@ -25,6 +26,7 @@ let {
 
 const id = `tooltip-${Math.random().toString(36).slice(2, 9)}`
 const anchorName = `--${id}`
+let triggerEl = $state<HTMLSpanElement | null>(null)
 let popoverEl = $state<HTMLSpanElement | null>(null)
 
 const contentClass = $derived(
@@ -50,18 +52,13 @@ const wrapperClass = $derived(
     .join(' '),
 )
 
-const show = () => popoverEl?.showPopover()
-const hide = () => popoverEl?.hidePopover()
+$effect(() => {
+  if (triggerEl && popoverEl) return attachTooltip(triggerEl, popoverEl)
+})
 </script>
 
 <span class={wrapperClass} {...rest}>
-  <span
-    style="anchor-name: {anchorName};"
-    onmouseenter={show}
-    onmouseleave={hide}
-    onfocusin={show}
-    onfocusout={hide}
-  >
+  <span bind:this={triggerEl} style="anchor-name: {anchorName};">
     {@render children?.()}
   </span>
   <span

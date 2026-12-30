@@ -60,6 +60,10 @@ export function createMenuController(
   let highlightedItemId: string | null = null
   let typeaheadState = { buffer: '', timestamp: 0 }
 
+  function resetTypeahead() {
+    typeaheadState = { buffer: '', timestamp: 0 }
+  }
+
   function isControlled() {
     return options.open !== undefined
   }
@@ -183,7 +187,7 @@ export function createMenuController(
 
     if (!nextOpen) {
       highlightedItemId = null
-      typeaheadState = { buffer: '', timestamp: 0 }
+      resetTypeahead()
     }
 
     options.onOpenChange?.(nextOpen)
@@ -266,11 +270,29 @@ export function createMenuController(
   function handleContentKeydown(event: KeyboardEvent) {
     if (!getCurrentOpen()) return
 
+    const isTextKey =
+      event.key.length === 1 &&
+      !event.altKey &&
+      !event.ctrlKey &&
+      !event.metaKey
+    // While a label is being typed, a space can be part of it ("Save as").
+    // Any other space activates the item, but not one that is held down.
+    if (
+      isTextKey &&
+      event.key === ' ' &&
+      (event.repeat || handleItemTextInput(event.key))
+    ) {
+      event.preventDefault()
+      return
+    }
+
     const intent = getContentKeyboardIntent(
       event.key,
       options.dir ?? DEFAULTS.dir,
     )
     if (intent !== 'none') {
+      // Moving away ends the search, so the next space activates the item
+      resetTypeahead()
       if (intent === 'close') {
         event.preventDefault()
         closeMenu({ restoreFocus: true })
@@ -310,12 +332,7 @@ export function createMenuController(
       }
     }
 
-    if (
-      event.key.length === 1 &&
-      !event.altKey &&
-      !event.ctrlKey &&
-      !event.metaKey
-    ) {
+    if (isTextKey) {
       const matched = handleItemTextInput(event.key)
       if (matched) {
         event.preventDefault()
@@ -337,6 +354,7 @@ export function createMenuController(
     if (options.disabled || !getCurrentOpen()) return
     const item = registry.getItem(id)
     if (!item || item.disabled) return
+    resetTypeahead()
     setHighlightedItemId(id)
   }
 
@@ -420,7 +438,7 @@ export function createMenuController(
     }
 
     if (!getCurrentOpen()) {
-      typeaheadState = { buffer: '', timestamp: 0 }
+      resetTypeahead()
       highlightedItemId = null
     } else if (
       highlightedItemId != null &&

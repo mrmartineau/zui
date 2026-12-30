@@ -1,6 +1,8 @@
 import type { VariantProps } from 'cva'
 import { type HTMLAttributes, type ReactNode, useId, useRef } from 'react'
+import { attachTooltip } from '../shared/tooltip'
 import { tooltipVariants } from '../shared/tooltipVariants'
+import { useIsomorphicLayoutEffect } from './useIsomorphicLayoutEffect'
 
 type TooltipVariantProps = VariantProps<typeof tooltipVariants>
 
@@ -23,6 +25,7 @@ export function Tooltip({
   const reactId = useId()
   const id = `tooltip-${reactId.replace(/:/g, '')}`
   const anchorName = `--${id}`
+  const triggerRef = useRef<HTMLSpanElement>(null)
   const popoverRef = useRef<HTMLSpanElement>(null)
 
   const contentClass = [
@@ -34,8 +37,11 @@ export function Tooltip({
     .filter(Boolean)
     .join(' ')
 
-  const show = () => popoverRef.current?.showPopover()
-  const hide = () => popoverRef.current?.hidePopover()
+  // Layout effect: a parent can focus the control in its own layout effect
+  useIsomorphicLayoutEffect(() => {
+    if (!triggerRef.current || !popoverRef.current) return
+    return attachTooltip(triggerRef.current, popoverRef.current)
+  }, [])
 
   return (
     <span
@@ -50,14 +56,7 @@ export function Tooltip({
         .join(' ')}
       {...props}
     >
-      {/* biome-ignore lint/a11y/noStaticElementInteractions: hover/focus passthrough wrapper; the interactive element is the wrapped child */}
-      <span
-        style={{ anchorName } as React.CSSProperties}
-        onMouseEnter={show}
-        onMouseLeave={hide}
-        onFocus={show}
-        onBlur={hide}
-      >
+      <span ref={triggerRef} style={{ anchorName } as React.CSSProperties}>
         {children}
       </span>
       <span

@@ -116,10 +116,13 @@ export class AppShellController {
 
     if (this.bindKeyboard) {
       this.keyboardHandler = (e: KeyboardEvent) => {
-        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'b') {
-          e.preventDefault()
-          this.toggle()
-        }
+        // The app already used the key press, e.g. for bold in a text editor
+        if (e.defaultPrevented) return
+        if (!(e.metaKey || e.ctrlKey) || e.shiftKey || e.altKey) return
+        if (e.key.toLowerCase() !== 'b') return
+        e.preventDefault()
+        // Holding the keys down must not flip the sidebar again and again
+        if (!e.repeat) this.toggle()
       }
       window.addEventListener('keydown', this.keyboardHandler)
       // CSS reads these to show the shortcut in the toggle tooltip

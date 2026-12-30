@@ -306,6 +306,8 @@ To change the mobile breakpoint, re-author the `@media (max-width: ...)` rule in
 
 - <kbd>Esc</kbd> closes the sidebar. On desktop it sets `data-collapsed="true"`. On mobile the popover API handles dismissal natively. Escape is ignored when focus is inside an `input`, `textarea`, `select`, or `contenteditable` element.
 - <kbd>Cmd/Ctrl + B</kbd> toggles the sidebar when `shortcut` is enabled on `AppShell`.
+  - It does nothing with <kbd>Shift</kbd> or <kbd>Alt</kbd> also held.
+  - It does nothing if your app already called `preventDefault()` on the key press, for example for bold text in an editor. Listen on the editor or on `document`, not on `window`, so that your code runs first.
 
 ## Toggle tooltip
 
