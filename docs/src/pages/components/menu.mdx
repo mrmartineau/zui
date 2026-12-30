@@ -465,10 +465,12 @@ import { Menu, MenuTrigger, MenuContent, MenuItem } from '@mrmartineau/zui/astro
 - `Enter`, `Space`, `ArrowDown` on the trigger open the menu and focus the first enabled item.
 - `ArrowUp` on the trigger opens the menu and focuses the last enabled item.
 - Inside the menu, use `ArrowDown`, `ArrowUp`, `Home`, and `End` to move focus.
-- `Enter` and `Space` activate the focused item.
+- `Enter` and `Space` activate the focused item. See below for `Space` while you type a label.
 - `Escape` closes the menu and returns focus to the trigger.
 - `Tab` closes the menu and continues normal tab order.
-- Typeahead is supported for enabled items.
+- Type letters to move to an enabled item that starts with them. Case and accents do not matter, by the rules of the browser's language.
+- Type the same letter again to step through the items that start with it.
+- `Space` is part of the search while it continues a label, such as "Save as". Otherwise it activates the focused item.
 
 ## Dismissal behavior
 

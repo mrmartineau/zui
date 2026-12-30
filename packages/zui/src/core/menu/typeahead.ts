@@ -1,13 +1,16 @@
 import type { MenuItemRegistration } from './types'
 
-const TYPEAHEAD_RESET_MS = 350
+const TYPEAHEAD_RESET_MS = 500
 
-function normalize(value: string) {
-  return value.trim().toLocaleLowerCase()
-}
+// Ignores case and accents by the rules of the user's language, so "e" finds
+// "Éditer".
+const collator = new Intl.Collator(undefined, { sensitivity: 'base' })
 
 export function getMenuItemText(item: MenuItemRegistration) {
-  return normalize(item.textValue ?? item.element?.textContent ?? '')
+  return (item.textValue ?? item.element?.textContent ?? '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .normalize('NFC')
 }
 
 export interface MenuTypeaheadState {
@@ -20,14 +23,10 @@ export function appendTypeaheadCharacter(
   character: string,
   now = Date.now(),
 ): MenuTypeaheadState {
-  const next = normalize(character)
-  if (!next) return state
-
-  if (now - state.timestamp > TYPEAHEAD_RESET_MS) {
-    return { buffer: next, timestamp: now }
-  }
-
-  return { buffer: `${state.buffer}${next}`, timestamp: now }
+  const buffer = now - state.timestamp > TYPEAHEAD_RESET_MS ? '' : state.buffer
+  // No label starts with a space, so a space only continues a search
+  if (!buffer && !character.trim()) return { buffer: '', timestamp: now }
+  return { buffer: `${buffer}${character}`, timestamp: now }
 }
 
 export function findTypeaheadMatch(
@@ -38,12 +37,27 @@ export function findTypeaheadMatch(
   const enabledItems = items.filter((item) => !item.disabled)
   if (enabledItems.length === 0 || !buffer) return null
 
-  const matches = enabledItems.filter((item) =>
-    getMenuItemText(item).startsWith(buffer),
-  )
-  if (matches.length === 0) return null
+  const currentIndex = enabledItems.findIndex((item) => item.id === currentId)
+  const findFrom = (start: number, text: string) => {
+    const query = text.normalize('NFC')
+    return (
+      [...enabledItems.slice(start), ...enabledItems.slice(0, start)].find(
+        (item) =>
+          collator.compare(
+            getMenuItemText(item).slice(0, query.length),
+            query,
+          ) === 0,
+      ) ?? null
+    )
+  }
 
-  const startIndex =
-    currentId == null ? -1 : matches.findIndex((item) => item.id === currentId)
-  return matches[(startIndex + 1) % matches.length] ?? null
+  // One letter moves on to the next match. More letters narrow the search, so
+  // the current item stays while it still matches.
+  if (buffer.length > 1) {
+    const match = findFrom(Math.max(currentIndex, 0), buffer)
+    if (match) return match
+    // The same letter again ("sss") steps through the items that start with it
+    if (new Set(buffer.toLocaleLowerCase()).size > 1) return null
+  }
+  return findFrom(currentIndex + 1, buffer[0])
 }
