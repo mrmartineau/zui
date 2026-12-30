@@ -1,3 +1,12 @@
+# [@mrmartineau/zui-theme-v1.2.1](https://github.com/mrmartineau/zui/compare/@mrmartineau/zui-theme-v1.2.0...@mrmartineau/zui-theme-v1.2.1) (2026-12-30)
+
+
+### Bug Fixes
+
+* **zui-theme:** fit sticky docs sidebar inside the viewport ([ece3413](https://github.com/mrmartineau/zui/commit/ece3413d7a47689202d2d775ba90e73674985ab8))
+* **zui-theme:** stop wide content stretching the docs main column ([c00a28a](https://github.com/mrmartineau/zui/commit/c00a28a6ab1976a19a3412e11e4d279523741b5e))
+* **zui:** keep nested tabs separate from their parent ([#40](https://github.com/mrmartineau/zui/issues/40)) ([d2806e4](https://github.com/mrmartineau/zui/commit/d2806e421e6321f431e3606c4afdba20bada1f11))
+
 # [@mrmartineau/zui-theme-v1.2.0](https://github.com/mrmartineau/zui/compare/@mrmartineau/zui-theme-v1.1.2...@mrmartineau/zui-theme-v1.2.0) (2026-10-07)
 
 ### Features
